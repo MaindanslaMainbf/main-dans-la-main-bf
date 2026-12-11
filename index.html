@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -5,36 +6,86 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#075c45">
 <title>Main dans la main BF</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f7f5;color:#17352c;font-family:Arial,sans-serif}
-header{background:#075c45;color:white;text-align:center;padding:25px 12px}
+body{
+ margin:0;
+ background:#f3f7f5;
+ color:#17352c;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#075c45;
+ color:white;
+ text-align:center;
+ padding:25px 12px;
+}
 header h1{font-size:24px}
-main{max-width:700px;margin:auto;padding:14px}
-.card{background:white;padding:16px;margin:12px 0;border-radius:13px;box-shadow:0 2px 8px #0001}
+main{max-width:750px;margin:auto;padding:14px}
+.card{
+ background:white;
+ padding:16px;
+ margin:12px 0;
+ border-radius:13px;
+ box-shadow:0 2px 8px #0001;
+}
 h2{color:#075c45;font-size:19px}
-button{background:#075c45;color:white;border:0;padding:12px;border-radius:8px;margin:4px;cursor:pointer}
-input{padding:10px;border:1px solid #ccc;border-radius:7px;max-width:100%}
+button{
+ background:#075c45;
+ color:white;
+ border:0;
+ padding:12px;
+ border-radius:8px;
+ margin:4px;
+ cursor:pointer;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select{
+ padding:10px;
+ border:1px solid #ccc;
+ border-radius:7px;
+ max-width:100%;
+}
+input[type=text]{width:75%}
 nav{display:flex;flex-wrap:wrap;gap:5px}
-nav button{flex:1}
-.item{padding:10px;border-bottom:1px solid #eee}
+nav button{flex:1;min-width:100px}
+.item{
+ padding:11px;
+ border-bottom:1px solid #eee;
+}
 .hidden{display:none}
 small{color:#71847c}
+.stat{
+ background:#e8f4ee;
+ padding:12px;
+ border-radius:9px;
+ margin:8px 0;
+}
+.success{color:#087443}
+.warning{color:#a45a00}
+.full{width:100%}
 </style>
 </head>
+
 <body>
+
 <header>
 <div style="font-size:38px">🤝</div>
 <h1>MAIN DANS LA MAIN BF</h1>
 <p>La solidarité nous unit.</p>
 </header>
+
 <main>
+
 <div class="card">
 <h2>Notre tontine solidaire</h2>
-<p>20 membres • 3 500 FCFA par semaine</p>
-<p><strong>70 000 FCFA</strong> de collecte hebdomadaire prévue.</p>
+<p>20 membres maximum.</p>
+<p>Contribution hebdomadaire : <strong>3 500 FCFA</strong>.</p>
+<p>Collecte prévue : <strong>70 000 FCFA</strong>.</p>
 <p>Durée du cycle : 20 semaines.</p>
 </div>
+
 <nav>
 <button onclick="show('accueil')">Accueil</button>
 <button onclick="show('membres')">Membres</button>
@@ -43,105 +94,371 @@ small{color:#71847c}
 <button onclick="show('paiements')">Cotisations</button>
 <button onclick="show('rappels')">Rappels</button>
 </nav>
+
 <section id="accueil" class="card">
 <h2>Bienvenue ❤️</h2>
 <p>Une plateforme pour organiser notre solidarité dans la transparence.</p>
-<label>Date de début du cycle :</label><br>
+
+<label>Date de début du cycle :</label><br><br>
 <input type="date" id="date">
 <button onclick="saveDate()">Enregistrer</button>
+
 <p id="dateInfo"></p>
+
+<div class="stat">
+<strong id="memberCount">0 membre enregistré</strong>
+</div>
+
+<div class="stat">
+<strong>70 000 FCFA</strong><br>
+<small>Collecte hebdomadaire prévue lorsque les 20 membres cotisent.</small>
+</div>
 </section>
+
 <section id="membres" class="card hidden">
-<h2>Les 20 membres</h2>
-<p><small>Remplace les noms provisoires par les vrais noms.</small></p>
+<h2>👥 Gestion des membres</h2>
+<p>Tu peux enregistrer les noms progressivement. Les cases vides sont autorisées.</p>
+
 <div id="members"></div>
+
 <button onclick="saveMembers()">Enregistrer les noms</button>
+<p id="memberMessage"></p>
 </section>
+
 <section id="tirage" class="card hidden">
 <h2>🎲 Tirage au sort</h2>
-<p>Les 20 membres seront mélangés aléatoirement une seule fois par cycle.</p>
+<p>Le tirage est effectué une seule fois par cycle.</p>
 <button id="drawBtn" onclick="draw()">LANCER LE TIRAGE</button>
 <div id="results"></div>
 </section>
+
 <section id="calendrier" class="card hidden">
 <h2>📅 Calendrier des bénéficiaires</h2>
 <div id="calendar">Effectue le tirage pour créer le calendrier.</div>
 </section>
+
 <section id="paiements" class="card hidden">
 <h2>💰 Suivi des cotisations</h2>
+
 <label>Semaine :</label>
-<select id="week" onchange="payments()">
-</select>
+<select id="week" onchange="payments()"></select>
+
 <div id="paymentList"></div>
 </section>
+
 <section id="rappels" class="card hidden">
-<h2>🔔 Rappel des paiements</h2>
+<h2>🔔 Rappels des cotisations</h2>
+
 <label>Semaine :</label>
 <select id="reminderWeek"></select>
+
 <p>Contribution hebdomadaire : 3 500 FCFA.</p>
 <button onclick="reminder()">Préparer le rappel</button>
 <div id="message"></div>
 </section>
+
 <section class="card">
 <h2>🔐 Monniz Business</h2>
 <p>Emplacement réservé pour une future intégration.</p>
-<strong>PAIEMENTS NON ACTIVÉS</strong>
+<strong class="warning">PAIEMENTS NON ACTIVÉS</strong>
 </section>
+
+<footer class="card" style="text-align:center">
+<p><strong>MAIN DANS LA MAIN BF</strong></p>
+<small>Ensemble, avançons dans la solidarité. ❤️</small>
+</footer>
+
 </main>
+
 <script>
+"use strict";
+
 const KEY="mainbf_data";
+
+function defaultData(){
+ return {
+  members:Array.from({length:20},()=> ""),
+  order:[],
+  date:"",
+  paid:{}
+ };
+}
+
 let d;
-try{d=JSON.parse(localStorage.getItem(KEY))||{members:Array.from({length:20},(_,i)=>"Membre "+(i+1)),order:[],date:"",paid:{}}}
-catch(e){d={members:Array.from({length:20},(_,i)=>"Membre "+(i+1)),order:[],date:"",paid:{}}}
-function save(){localStorage.setItem(KEY,JSON.stringify(d))}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function show(id){document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");refresh()}
+
+try{
+ const stored=JSON.parse(localStorage.getItem(KEY));
+ d=stored && Array.isArray(stored.members)
+  ? stored
+  : defaultData();
+
+ if(d.members.length!==20){
+  d.members=Array.from({length:20},(_,i)=>d.members[i]||"");
+ }
+
+ if(!Array.isArray(d.order))d.order=[];
+ if(!d.paid || typeof d.paid!=="object")d.paid={};
+ if(typeof d.date!=="string")d.date="";
+}catch(e){
+ d=defaultData();
+}
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(d));
+}
+
+function esc(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
+
+function show(id){
+ document.querySelectorAll("main section").forEach(s=>{
+  s.classList.add("hidden");
+ });
+ document.getElementById(id).classList.remove("hidden");
+ refresh();
+}
+
 function renderMembers(){
-document.getElementById("members").innerHTML=
-d.members.map((n,i)=>
-`<div class="item">${i+1}. <input id="m${i}" value="${esc(n)}"></div>`
-).join("");
-  }function saveMembers(){
-let a=d.members.map((_,i)=>document.getElementById("m"+i).value.trim());
-if(a.some(x=>!x)||new Set(a.map(x=>x.toLowerCase())).size!==20){alert("Les 20 noms doivent être remplis et distincts.");return}
-if(d.order.length){alert("Le tirage existe déjà. Les rangs sont conservés.");return}
-d.members=a;save();refresh();alert("Membres enregistrés.")
+ const container=document.getElementById("members");
+
+ container.innerHTML=d.members.map((n,i)=>`
+  <div class="item">
+   ${i+1}.
+   <input
+    type="text"
+    id="m${i}"
+    value="${esc(n)}"
+    placeholder="Nom du membre ${i+1}"
+    ${d.order.length?"disabled":""}
+   >
+  </div>
+ `).join("");
+
+ document.getElementById("memberCount").textContent=
+  d.members.filter(n=>n.trim()!=="").length+
+  " membre(s) enregistré(s) sur 20";
+
+ document.querySelector("#membres button").disabled=
+  d.order.length>0;
 }
-function saveDate(){let x=document.getElementById("date").value;if(!x){alert("Choisis une date.");return}d.date=x;save();refresh()}
+
+function saveMembers(){
+
+ if(d.order.length){
+  alert("Le tirage existe déjà. Les rangs sont conservés.");
+  return;
+ }
+
+ let a=d.members.map((_,i)=>
+  document.getElementById("m"+i).value.trim()
+ );
+
+ let filled=a.filter(x=>x!=="");
+
+ if(new Set(filled.map(x=>x.toLowerCase())).size!==filled.length){
+  alert("Les noms doivent être distincts.");
+  return;
+ }
+
+ d.members=a;
+ save();
+ refresh();
+
+ document.getElementById("memberMessage").textContent=
+  "Les noms ont été enregistrés avec succès.";
+
+ alert("Enregistrement réussi !");
+}
+
+function saveDate(){
+ let x=document.getElementById("date").value;
+
+ if(d.order.length){
+  alert("La date ne peut plus être modifiée après le tirage.");
+  return;
+ }
+
+ if(!x){
+  alert("Choisis d'abord une date.");
+  return;
+ }
+
+ d.date=x;
+ save();
+ refresh();
+ alert("Date enregistrée !");
+}
+
 function draw(){
-if(d.order.length){alert("Le tirage existe déjà.");return}
-if(!d.date){alert("Choisis d'abord la date de début.");return}
-if(!confirm("Confirmer le tirage devant les membres ?"))return;
-let a=d.members.map((_,i)=>i);
-for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
-d.order=a;save();refresh()
+
+ if(d.order.length){
+  alert("Le tirage existe déjà.");
+  return;
+ }
+
+ if(!d.date){
+  alert("Choisis d'abord la date de début.");
+  return;
+ }
+
+ let filled=d.members.filter(n=>n.trim()!=="");
+
+ if(filled.length!==20){
+  alert("Il faut enregistrer les 20 noms avant le tirage.");
+  return;
+ }
+
+ if(new Set(filled.map(n=>n.toLowerCase())).size!==20){
+  alert("Les 20 noms doivent être distincts.");
+  return;
+ }
+
+ if(!confirm("Confirmer le tirage devant les membres ?"))return;
+
+ let a=d.members.map((_,i)=>i);
+
+ for(let i=a.length-1;i>0;i--){
+  let j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+
+ d.order=a;
+ save();
+ refresh();
+
+ alert("Tirage effectué avec succès !");
 }
-function dateAt(i){let x=new Date(d.date+"T12:00:00");x.setDate(x.getDate()+7*i);return x.toLocaleDateString("fr-FR")}
+
+function dateAt(i){
+ let x=new Date(d.date+"T12:00:00");
+ x.setDate(x.getDate()+7*i);
+ return x.toLocaleDateString("fr-FR");
+}
+
 function render(){
-document.getElementById("date").value=d.date;
-document.getElementById("dateInfo").textContent=d.date?"Début : "+dateAt(0):"";
-document.getElementById("drawBtn").disabled=!!d.order.length;
-document.getElementById("results").innerHTML=d.order.map((n,i)=>`<div class="item">${i+1}. ${esc(d.members[n])}</div>`).join("");
-document.getElementById("calendar").innerHTML=d.order.length?d.order.map((n,i)=>`<div class="item">Semaine ${i+1} : <strong>${esc(d.members[n])}</strong><br>${dateAt(i)}<br>70 000 FCFA prévus si toutes les contributions sont reçues.</div>`).join(""):"Effectue le tirage pour créer le calendrier.";
+
+ document.getElementById("date").value=d.date;
+
+ document.getElementById("dateInfo").textContent=
+  d.date?"Début du cycle : "+dateAt(0):"Aucune date enregistrée.";
+
+ document.getElementById("drawBtn").disabled=
+  d.order.length>0;
+
+ document.getElementById("results").innerHTML=
+  d.order.map((n,i)=>`
+   <div class="item">
+    ${i+1}. <strong>${esc(d.members[n])}</strong>
+   </div>
+  `).join("");
+
+ document.getElementById("calendar").innerHTML=
+  d.order.length
+  ?d.order.map((n,i)=>`
+   <div class="item">
+    <strong>Semaine ${i+1}</strong><br>
+    Bénéficiaire : ${esc(d.members[n])}<br>
+    Date : ${dateAt(i)}<br>
+    70 000 FCFA prévus si toutes les contributions sont reçues.
+   </div>
+  `).join("")
+  :"Effectue le tirage pour créer le calendrier.";
 }
+
 function payments(){
-let w=Number(document.getElementById("week").value);
-document.getElementById("paymentList").innerHTML=d.members.map((n,i)=>`<div class="item"><label><input type="checkbox" ${d.paid[w+"_"+i]?"checked":""} onchange="mark(${w},${i},this.checked)"> ${esc(n)} — ${d.paid[w+"_"+i]?"Payé":"Non confirmé"}</label></div>`).join("")+"<p>Montant confirmé : "+d.members.filter((_,i)=>d.paid[w+"_"+i]).length*3500+" FCFA</p>"
+
+ let w=Number(document.getElementById("week").value);
+
+ let paidCount=0;
+
+ document.getElementById("paymentList").innerHTML=
+  d.members.map((n,i)=>{
+
+   let active=n.trim()!=="";
+   let paid=!!d.paid[w+"_"+i];
+
+   if(paid && active)paidCount++;
+
+   return `
+    <div class="item">
+     <label>
+      <input
+       type="checkbox"
+       ${paid?"checked":""}
+       ${!active?"disabled":""}
+       onchange="mark(${w},${i},this.checked)"
+      >
+      ${i+1}. ${esc(n||"Place libre")}
+      — ${paid?"Payé":"Non confirmé"}
+     </label>
+    </div>
+   `;
+  }).join("")+
+  `<div class="stat">
+   <strong>Montant confirmé : ${paidCount*3500} FCFA</strong><br>
+   <small>${paidCount} contribution(s) confirmée(s).</small>
+  </div>`;
 }
-function mark(w,i,v){d.paid[w+"_"+i]=v;save();payments()}
+
+function mark(w,i,v){
+ if(!d.members[i] || !d.members[i].trim())return;
+
+ d.paid[w+"_"+i]=v;
+ save();
+ payments();
+}
+
 function reminder(){
-let w=document.getElementById("reminderWeek").value;
-let msg="Bonjour à tous ! Rappel de cotisation pour la semaine "+w+" de Main dans la main BF. Merci de prévoir votre contribution de 3 500 FCFA. Ensemble, avançons main dans la main !";
-document.getElementById("message").innerHTML="<p>"+esc(msg)+"</p><button onclick='copyMsg()'>Copier le message</button>";
-window.msg=msg
+
+ let w=document.getElementById("reminderWeek").value;
+
+ let msg=
+ "Bonjour à tous ! Rappel de cotisation pour la semaine "+
+ w+
+ " de Main dans la main BF. Merci de prévoir votre contribution de 3 500 FCFA. Ensemble, avançons main dans la main !";
+
+ document.getElementById("message").innerHTML=`
+  <p>${esc(msg)}</p>
+  <button onclick="copyMsg()">Copier le message</button>
+ `;
+
+ window.msg=msg;
 }
-function copyMsg(){navigator.clipboard.writeText(window.msg).then(()=>alert("Message copié !")).catch(()=>alert(window.msg))}
-function refresh(){renderMembers();render();payments()}
-for(let i=1;i<=20;i++){document.getElementById("week").innerHTML+=`<option value="${i}">Semaine ${i}</option>`;document.getElementById("reminderWeek").innerHTML+=`<option value="${i}">Semaine ${i}</option>`}
+
+function copyMsg(){
+ if(navigator.clipboard && window.isSecureContext){
+  navigator.clipboard.writeText(window.msg)
+   .then(()=>alert("Message copié !"))
+   .catch(()=>alert(window.msg));
+ }else{
+  alert(window.msg);
+ }
+}
+
+function refresh(){
+ renderMembers();
+ render();
+ payments();
+}
+
+for(let i=1;i<=20;i++){
+ document.getElementById("week").innerHTML+=
+  `<option value="${i}">Semaine ${i}</option>`;
+
+ document.getElementById("reminderWeek").innerHTML+=
+  `<option value="${i}">Semaine ${i}</option>`;
+}
+
 refresh();
 </script>
+
 </body>
   </html>
-
-
-  
+                          
