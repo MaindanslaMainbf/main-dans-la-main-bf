@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -6,555 +5,183 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#075c45">
 <title>Main dans la main BF</title>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- background:#f3f7f5;
- color:#17352c;
- font-family:Arial,sans-serif;
-}
-header{
- background:#075c45;
- color:white;
- text-align:center;
- padding:25px 12px;
-}
-header h1{font-size:24px}
-main{max-width:750px;margin:auto;padding:14px}
-.card{
- background:white;
- padding:16px;
- margin:12px 0;
- border-radius:13px;
- box-shadow:0 2px 8px #0001;
-}
+body{margin:0;background:#f3f7f5;color:#17352c;font-family:Arial,sans-serif}
+header{background:#075c45;color:white;text-align:center;padding:22px 12px}
+header h1{font-size:24px;margin:8px 0}
+main{max-width:760px;margin:auto;padding:12px}
+.card{background:white;padding:16px;margin:12px 0;border-radius:13px;box-shadow:0 2px 8px #0001}
 h2{color:#075c45;font-size:19px}
-button{
- background:#075c45;
- color:white;
- border:0;
- padding:12px;
- border-radius:8px;
- margin:4px;
- cursor:pointer;
-}
-button:disabled{opacity:.5;cursor:not-allowed}
-input,select{
- padding:10px;
- border:1px solid #ccc;
- border-radius:7px;
- max-width:100%;
-}
-input[type=text]{width:75%}
-nav{display:flex;flex-wrap:wrap;gap:5px}
-nav button{flex:1;min-width:100px}
-.item{
- padding:11px;
- border-bottom:1px solid #eee;
-}
-.hidden{display:none}
-small{color:#71847c}
-.stat{
- background:#e8f4ee;
- padding:12px;
- border-radius:9px;
- margin:8px 0;
-}
+button{background:#075c45;color:white;border:0;padding:13px 15px;border-radius:9px;margin:4px;font-size:15px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:not-allowed}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
+nav button{width:100%;margin:0;padding:12px 5px}
+input,select{font:inherit}
+input[type=text],input[type=date],select{display:block;width:100%;min-width:0;min-height:49px;padding:12px;border:1px solid #b9c9c1;border-radius:9px;background:white;color:#17352c;font-size:16px;touch-action:manipulation}
+input[type=checkbox]{width:22px;height:22px;vertical-align:middle;accent-color:#075c45}
+label{display:block;line-height:1.5}
+.field-label{display:block;margin:12px 0 6px;font-weight:bold}
+.member-row{display:grid;grid-template-columns:32px minmax(0,1fr);gap:9px;align-items:center;padding:8px 0;border-bottom:1px solid #edf1ee}
+.member-number{font-weight:bold;color:#075c45;text-align:center}
+.note,.stat{background:#e8f4ee;padding:12px;border-radius:9px;margin:10px 0}
+.notice{background:#fff5df;padding:12px;border-radius:9px;margin:10px 0;color:#76500c}
+.item{padding:11px 4px;border-bottom:1px solid #edf1ee}
+.hidden{display:none!important}
+small,.muted{color:#687c73}
 .warning{color:#a45a00}
-.full{width:100%}
-.notice{
- background:#fff5df;
- padding:12px;
- border-radius:8px;
- margin:10px 0;
-}
+.actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+@media(max-width:380px){main{padding:8px}.card{padding:13px}nav button{font-size:13px}}
 </style>
 </head>
-
 <body>
-
-<header>
-<div style="font-size:38px">🤝</div>
-<h1>MAIN DANS LA MAIN BF</h1>
-<p>La solidarité nous unit.</p>
-</header>
-
+<header><div style="font-size:38px">🤝</div><h1>MAIN DANS LA MAIN BF</h1><p>La solidarité nous unit.</p></header>
 <main>
-
-<div class="card">
-<h2>Notre tontine solidaire</h2>
-<p>20 membres maximum.</p>
-<p>Contribution hebdomadaire :
-<strong>3 500 FCFA</strong>.</p>
-<p>Collecte prévue :
-<strong>70 000 FCFA</strong>.</p>
-<p>Durée du cycle : 20 semaines.</p>
-</div>
-
-<nav>
-<button onclick="show('accueil')">Accueil</button>
-<button onclick="show('membres')">Membres</button>
-<button onclick="show('tirage')">Tirage</button>
-<button onclick="show('calendrier')">Calendrier</button>
-<button onclick="show('paiements')">Cotisations</button>
-<button onclick="show('rappels')">Rappels</button>
-</nav>
-
-<section id="accueil" class="card">
-<h2>Bienvenue ❤️</h2>
-
-<p>Une plateforme pour organiser notre solidarité dans la transparence.</p>
-
-<label>Date de début du cycle :</label><br><br>
-<input type="date" id="date">
-<button onclick="saveDate()">Enregistrer</button>
-
-<p id="dateInfo"></p>
-
-<div class="stat">
-<strong id="memberCount">0 membre enregistré sur 20</strong>
-</div>
-
-<div class="stat">
-<strong>70 000 FCFA</strong><br>
-<small>Collecte hebdomadaire prévue lorsque les 20 membres cotisent.</small>
-</div>
-</section>
-
-<section id="membres" class="card hidden">
-<h2>👥 Gestion des membres</h2>
-
-<p>Tu peux enregistrer les noms progressivement. Les cases vides sont autorisées.</p>
-
-<div id="members"></div>
-
-<button onclick="saveMembers()">Enregistrer les noms</button>
-
-<p id="memberMessage"></p>
-</section>
-
-<section id="tirage" class="card hidden">
-<h2>🎲 Tirage au sort</h2>
-
-<p>Le tirage est effectué une seule fois par cycle.</p>
-
-<div class="notice">
-Le tirage reste bloqué tant que les 20 membres ne sont pas enregistrés.
-</div>
-
-<button id="drawBtn" onclick="draw()">LANCER LE TIRAGE</button>
-
-<div id="results"></div>
-</section>
-
-<section id="calendrier" class="card hidden">
-<h2>📅 Calendrier des bénéficiaires</h2>
-
-<div id="calendar">
-Effectue le tirage pour créer le calendrier.
-</div>
-</section>
-
-<section id="paiements" class="card hidden">
-<h2>💰 Suivi des cotisations</h2>
-
-<label>Semaine :</label>
-
-<select id="week" onchange="payments()"></select>
-
-<div id="paymentList"></div>
-
-<p><small>Les confirmations sont des déclarations manuelles et ne vérifient pas les transferts bancaires.</small></p>
-</section>
-
-<section id="rappels" class="card hidden">
-<h2>🔔 Rappels des cotisations</h2>
-
-<label>Semaine :</label>
-
-<select id="reminderWeek"></select>
-
-<p>Contribution hebdomadaire : 3 500 FCFA.</p>
-
-<button onclick="reminder()">Préparer le rappel</button>
-
-<div id="message"></div>
-</section>
-
 <section class="card">
-<h2>🔐 Monniz Business</h2>
-
-<p>Emplacement réservé pour une future intégration.</p>
-
-<strong class="warning">PAIEMENTS NON ACTIVÉS</strong>
+<h2>Notre tontine solidaire</h2>
+<p>20 membres maximum.</p><p>Contribution hebdomadaire : <strong>3 500 FCFA</strong>.</p>
+<p>Collecte prévue : <strong>70 000 FCFA</strong>.</p><p>Durée du cycle : 20 semaines.</p>
 </section>
-
-<footer class="card" style="text-align:center">
-<p><strong>MAIN DANS LA MAIN BF</strong></p>
-<small>Ensemble, avançons dans la solidarité. ❤️</small>
-</footer>
-
+<nav aria-label="Navigation principale">
+<button type="button" data-page="accueil">Accueil</button><button type="button" data-page="membres">Membres</button>
+<button type="button" data-page="tirage">Tirage</button><button type="button" data-page="calendrier">Calendrier</button>
+<button type="button" data-page="paiements">Cotisations</button><button type="button" data-page="rappels">Rappels</button>
+</nav>
+<section id="accueil" class="card page">
+<h2>Bienvenue ❤️</h2><p>Une plateforme pour organiser notre solidarité dans la transparence.</p>
+<label class="field-label" for="startDate">Date de début du cycle</label><input type="date" id="startDate">
+<button type="button" id="saveDateBtn">Enregistrer la date</button><p id="dateInfo" class="muted" aria-live="polite"></p>
+<div class="stat"><strong id="memberCount">0 membre inscrit sur 20</strong></div>
+<div class="stat"><strong>70 000 FCFA</strong><br><small>Collecte prévue si les 20 contributions sont reçues.</small></div>
+</section>
+<section id="membres" class="card page hidden">
+<h2>👥 Gestion des membres</h2><p>Tu peux enregistrer les noms progressivement. Les cases vides sont autorisées.</p>
+<div class="note" id="memberProgress" aria-live="polite"></div><div id="members"></div>
+<button type="button" id="saveMembersBtn">Enregistrer les noms</button><p id="memberMessage" aria-live="polite"></p>
+</section>
+<section id="tirage" class="card page hidden">
+<h2>🎲 Tirage au sort</h2><p>Le tirage est effectué une seule fois par cycle.</p>
+<div class="notice" id="drawStatus" aria-live="polite"></div><button type="button" id="drawBtn" disabled>LANCER LE TIRAGE</button><div id="results"></div>
+</section>
+<section id="calendrier" class="card page hidden"><h2>📅 Calendrier des bénéficiaires</h2><div id="calendar">Effectue le tirage pour créer le calendrier.</div></section>
+<section id="paiements" class="card page hidden">
+<h2>💰 Suivi des cotisations</h2><label class="field-label" for="week">Semaine</label><select id="week"></select><div id="paymentList"></div>
+<p><small>Les cases cochées sont des déclarations manuelles. Elles ne vérifient pas les transferts bancaires.</small></p>
+</section>
+<section id="rappels" class="card page hidden">
+<h2>🔔 Rappels des cotisations</h2><label class="field-label" for="reminderWeek">Semaine</label><select id="reminderWeek"></select>
+<p>Contribution hebdomadaire : 3 500 FCFA.</p><button type="button" id="prepareReminderBtn">Préparer le rappel</button><div id="message" aria-live="polite"></div>
+</section>
+<section class="card"><h2>🔐 Monniz Business</h2><p>Emplacement réservé pour une future intégration.</p><strong class="warning">PAIEMENTS NON ACTIVÉS</strong></section>
+<footer class="card" style="text-align:center"><p><strong>MAIN DANS LA MAIN BF</strong></p><small>Ensemble, avançons dans la solidarité. ❤️</small></footer>
 </main>
-
 <script>
 "use strict";
-
-const KEY="mainbf_data";
-
-function defaultData(){
- return {
-  members:Array.from({length:20},()=> ""),
-  order:[],
-  date:"",
-  paid:{}
- };
-}
-
-function validOrder(order){
- return Array.isArray(order) &&
-  order.length===20 &&
-  order.every(n=>Number.isInteger(n) && n>=0 && n<20) &&
-  new Set(order).size===20;
-}
-
-let d;
-
-try{
- const stored=JSON.parse(localStorage.getItem(KEY));
-
- if(stored && Array.isArray(stored.members)){
-  d=stored;
-
-  d.members=Array.from({length:20},(_,i)=>{
-   return String(d.members[i]??"");
-  });
-
-  if(!validOrder(d.order)){
-   d.order=[];
-  }
-
-  if(!d.paid || typeof d.paid!=="object" || Array.isArray(d.paid)){
-   d.paid={};
-  }
-
-  if(typeof d.date!=="string"){
-   d.date="";
-  }
-
- }else{
-  d=defaultData();
- }
-
-}catch(e){
- d=defaultData();
-}
-
-function save(){
+const KEY="mainbf_data",TOTAL=20,WEEKS=20,CONTRIBUTION=3500;
+function blankData(){return {members:Array(TOTAL).fill(""),order:[],date:"",paid:{}}}
+function validOrder(a){return Array.isArray(a)&&a.length===TOTAL&&a.every(n=>Number.isInteger(n)&&n>=0&&n<TOTAL)&&new Set(a).size===TOTAL}
+function loadData(){
  try{
-  localStorage.setItem(KEY,JSON.stringify(d));
-  return true;
- }catch(e){
-  alert("Impossible de sauvegarder. Vérifie l'espace disponible sur ton appareil.");
-  return false;
- }
+  const s=JSON.parse(localStorage.getItem(KEY));
+  if(!s||!Array.isArray(s.members))return blankData();
+  return {
+   members:Array.from({length:TOTAL},(_,i)=>typeof s.members[i]==="string"&&!/^Membre\s+\d+$/i.test(s.members[i].trim())?s.members[i]:""),
+   order:validOrder(s.order)?s.order:[],date:typeof s.date==="string"?s.date:"",
+   paid:s.paid&&typeof s.paid==="object"&&!Array.isArray(s.paid)?s.paid:{}
+  };
+ }catch(e){return blankData()}
 }
-
-function esc(s){
- return String(s).replace(/[&<>"']/g,c=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
- }[c]));
+let d=loadData(),reminderText="";
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(d));return true}
+ catch(e){alert("La sauvegarde a échoué. Vérifie l'espace disponible dans ton navigateur.");return false}
 }
-
-function show(id){
- document.querySelectorAll("main section").forEach(s=>{
-  s.classList.add("hidden");
- });
-
- document.getElementById(id).classList.remove("hidden");
- refresh();
-}
-
-function updateMemberCount(){
- const count=d.members.filter(n=>n.trim()!=="").length;
-
- document.getElementById("memberCount").textContent=
-  count+" membre(s) enregistré(s) sur 20";
-}
-
-function updateMember(i,value){
- if(d.order.length)return;
-
- d.members[i]=value;
- save();
- updateMemberCount();
-}
-
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function names(){return d.members.map(x=>String(x||"").trim()).filter(Boolean)}
+function ready(){const a=names().map(x=>x.toLocaleLowerCase("fr"));return a.length===TOTAL&&new Set(a).size===TOTAL}
+function show(id){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");refresh()}
 function renderMembers(){
- const container=document.getElementById("members");
-
- container.innerHTML=d.members.map((n,i)=>`
-  <div class="item">
-   ${i+1}.
-   <input
-    type="text"
-    id="m${i}"
-    value="${esc(n)}"
-    placeholder="Nom du membre ${i+1}"
-    onchange="updateMember(${i},this.value)"
-    ${d.order.length?"disabled":""}
-   >
-  </div>
- `).join("");
-
- updateMemberCount();
-
- document.querySelector("#membres button").disabled=
-  d.order.length>0;
+ document.getElementById("members").innerHTML=d.members.map((n,i)=>`
+ <div class="member-row"><span class="member-number">${i+1}.</span>
+ <input type="text" id="m${i}" value="${esc(n)}" placeholder="Nom du membre ${i+1}" aria-label="Nom du membre ${i+1}" autocomplete="off" ${d.order.length?"disabled":""}></div>`).join("");
+ const count=names().length;
+ document.getElementById("memberCount").textContent=`${count} membre(s) inscrit(s) sur 20`;
+ document.getElementById("memberProgress").textContent=`${count}/20 membre(s) inscrit(s). Les cases vides peuvent être complétées plus tard.`;
+ document.getElementById("saveMembersBtn").disabled=!!d.order.length;
 }
-
 function saveMembers(){
-
- if(d.order.length){
-  alert("Le tirage existe déjà. Les rangs sont conservés.");
-  return;
- }
-
- let a=d.members.map((_,i)=>{
-  return document.getElementById("m"+i).value.trim();
- });
-
- let filled=a.filter(x=>x!=="");
-
- if(new Set(filled.map(x=>x.toLowerCase())).size!==filled.length){
-  alert("Les noms doivent être distincts.");
-  return;
- }
-
- d.members=a;
-
- if(!save())return;
-
- refresh();
-
- document.getElementById("memberMessage").textContent=
-  "Les noms ont été enregistrés avec succès.";
-
- alert("Enregistrement réussi !");
+ if(d.order.length){alert("Le tirage a déjà été effectué. Les noms sont verrouillés pour conserver le calendrier.");return}
+ const next=Array.from({length:TOTAL},(_,i)=>document.getElementById("m"+i).value.trim());
+ const filled=next.filter(Boolean),normalized=filled.map(x=>x.toLocaleLowerCase("fr"));
+ if(new Set(normalized).size!==normalized.length){document.getElementById("memberMessage").textContent="Un même nom apparaît plusieurs fois. Corrige les doublons.";return}
+ const old=d.members;d.members=next;if(!save()){d.members=old;return}
+ renderMembers();updateDrawStatus();
+ document.getElementById("memberMessage").textContent=`${filled.length} nom(s) enregistré(s). Tu peux compléter les cases vides plus tard.`;
 }
-
 function saveDate(){
- const x=document.getElementById("date").value;
-
- if(d.order.length){
-  alert("La date ne peut plus être modifiée après le tirage.");
-  return;
- }
-
- if(!x){
-  alert("Choisis d'abord une date.");
-  return;
- }
-
- d.date=x;
-
- if(!save())return;
-
- refresh();
- alert("Date enregistrée !");
+ if(d.order.length){alert("La date ne peut plus être modifiée après le tirage.");return}
+ const value=document.getElementById("startDate").value;if(!value){alert("Choisis d'abord une date.");return}
+ const old=d.date;d.date=value;if(!save()){d.date=old;return}
+ render();alert("Date de début enregistrée !");
 }
-
+function updateDrawStatus(){
+ const count=names().length,button=document.getElementById("drawBtn"),status=document.getElementById("drawStatus");
+ if(d.order.length)status.textContent="Le tirage de ce cycle a déjà été effectué. Il ne peut pas être relancé.";
+ else if(count!==TOTAL)status.textContent=`Tirage bloqué : ${count}/20 membres inscrits. Il faut inscrire les 20 membres.`;
+ else if(!ready())status.textContent="Tirage bloqué : les 20 noms doivent être distincts.";
+ else if(!d.date)status.textContent="Les 20 membres sont inscrits. Enregistre la date de début pour continuer.";
+ else status.textContent="Les 20 membres et la date sont enregistrés. Le tirage peut être lancé.";
+ button.disabled=!ready()||!d.date||!!d.order.length;
+}
 function draw(){
-
- if(d.order.length){
-  alert("Le tirage existe déjà.");
-  return;
- }
-
- if(!d.date){
-  alert("Choisis d'abord la date de début.");
-  return;
- }
-
- const filled=d.members.filter(n=>n.trim()!=="");
-
- if(filled.length!==20){
-  alert("Il faut enregistrer les 20 noms avant le tirage.");
-  return;
- }
-
- if(new Set(filled.map(n=>n.trim().toLowerCase())).size!==20){
-  alert("Les 20 noms doivent être distincts.");
-  return;
- }
-
- if(!confirm("Confirmer le tirage devant les membres ?")){
-  return;
- }
-
- const a=d.members.map((_,i)=>i);
-
- for(let i=a.length-1;i>0;i--){
-  const j=Math.floor(Math.random()*(i+1));
-  [a[i],a[j]]=[a[j],a[i]];
- }
-
- d.order=a;
-
- if(!save()){
-  d.order=[];
-  return;
- }
-
- refresh();
-
- alert("Tirage effectué avec succès !");
+ if(d.order.length){alert("Le tirage existe déjà pour ce cycle.");return}
+ if(!ready()){alert("Le tirage reste bloqué jusqu'à l'inscription des 20 membres avec des noms distincts.");return}
+ if(!d.date){alert("Enregistre d'abord la date de début.");return}
+ if(!confirm("Confirmer le lancement du tirage ? Il ne pourra pas être relancé pour ce cycle."))return;
+ const a=Array.from({length:TOTAL},(_,i)=>i);
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ d.order=a;if(!save()){d.order=[];return}refresh();alert("Tirage effectué et enregistré sur cet appareil.");
 }
-
-function dateAt(i){
- const x=new Date(d.date+"T12:00:00");
- x.setDate(x.getDate()+7*i);
- return x.toLocaleDateString("fr-FR");
-}
-
+function weekDate(i){const x=new Date(d.date+"T12:00:00");x.setDate(x.getDate()+7*i);return x.toLocaleDateString("fr-FR")}
 function render(){
-
- document.getElementById("date").value=d.date;
- document.getElementById("date").disabled=d.order.length>0;
-
- document.getElementById("dateInfo").textContent=
-  d.date?"Début du cycle : "+dateAt(0):"Aucune date enregistrée.";
-
- document.getElementById("drawBtn").disabled=
-  d.order.length>0;
-
- document.getElementById("results").innerHTML=
-  d.order.map((n,i)=>`
-   <div class="item">
-    ${i+1}. <strong>${esc(d.members[n])}</strong>
-   </div>
-  `).join("");
-
- document.getElementById("calendar").innerHTML=
-  d.order.length
-  ?d.order.map((n,i)=>`
-   <div class="item">
-    <strong>Semaine ${i+1}</strong><br>
-    Bénéficiaire : ${esc(d.members[n])}<br>
-    Date : ${dateAt(i)}<br>
-    70 000 FCFA prévus si toutes les contributions sont reçues.
-   </div>
-  `).join("")
-  :"Effectue le tirage pour créer le calendrier.";
+ const date=document.getElementById("startDate");date.value=d.date;date.disabled=!!d.order.length;
+ document.getElementById("dateInfo").textContent=d.date?"Début du cycle : "+weekDate(0):"Aucune date de début enregistrée.";
+ document.getElementById("results").innerHTML=d.order.length?d.order.map((n,i)=>`<div class="item">${i+1}. <strong>${esc(d.members[n])}</strong></div>`).join(""):"";
+ document.getElementById("calendar").innerHTML=d.order.length?d.order.map((n,i)=>`<div class="item"><strong>Semaine ${i+1}</strong><br>Bénéficiaire : ${esc(d.members[n])}<br>Date prévue : ${weekDate(i)}<br><small>70 000 FCFA prévus si les 20 contributions sont reçues.</small></div>`).join(""):"Effectue le tirage pour créer le calendrier.";
+ updateDrawStatus();
 }
-
 function payments(){
-
- const w=Number(document.getElementById("week").value);
-
- let paidCount=0;
-
- document.getElementById("paymentList").innerHTML=
-  d.members.map((n,i)=>{
-
-   const active=n.trim()!=="";
-   const paid=!!d.paid[w+"_"+i];
-
-   if(paid && active)paidCount++;
-
-   return `
-    <div class="item">
-     <label>
-      <input
-       type="checkbox"
-       ${paid?"checked":""}
-       ${!active?"disabled":""}
-       onchange="mark(${w},${i},this.checked)"
-      >
-      ${i+1}. ${esc(n||"Place libre")}
-      — ${paid?"Déclaré payé":"Non confirmé"}
-     </label>
-    </div>
-   `;
-  }).join("")+
-  `<div class="stat">
-   <strong>Montant déclaré : ${paidCount*3500} FCFA</strong><br>
-   <small>${paidCount} contribution(s) déclarée(s).</small>
-  </div>`;
+ const w=Number(document.getElementById("week").value||1);let total=0;
+ document.getElementById("paymentList").innerHTML=d.members.map((n,i)=>{
+  const active=!!n.trim(),paid=!!d.paid[w+"_"+i];if(active&&paid)total++;
+  return `<div class="item"><label><input type="checkbox" data-pay="${i}" ${paid?"checked":""} ${active?"":"disabled"}> ${i+1}. ${esc(n||"Place libre — nom non renseigné")} — ${paid?"Déclaré payé":"Non confirmé"}</label></div>`;
+ }).join("")+`<div class="stat"><strong>Montant déclaré : ${(total*CONTRIBUTION).toLocaleString("fr-FR")} FCFA</strong><br><small>${total} contribution(s) cochée(s) sur 20.</small></div>`;
 }
-
-function mark(w,i,v){
-
- if(!d.members[i] || !d.members[i].trim())return;
-
- const key=w+"_"+i;
- const oldValue=d.paid[key];
-
- d.paid[key]=v;
-
- if(!save()){
-  d.paid[key]=oldValue;
-  payments();
-  return;
- }
-
- payments();
+function setPayment(w,i,value){
+ if(!d.members[i]||!d.members[i].trim())return;
+ const k=w+"_"+i,old=d.paid[k];d.paid[k]=value;if(!save())d.paid[k]=old;payments();
 }
-
-function reminder(){
-
+function prepareReminder(){
  const w=document.getElementById("reminderWeek").value;
-
- const msg=
- "Bonjour à tous ! Rappel de cotisation pour la semaine "+
- w+
- " de Main dans la main BF. Merci de prévoir votre contribution de 3 500 FCFA. Ensemble, avançons main dans la main !";
-
- document.getElementById("message").innerHTML=`
-  <p>${esc(msg)}</p>
-  <button onclick="copyMsg()">Copier le message</button>
- `;
-
- window.msg=msg;
+ reminderText=`Bonjour à tous ! Rappel de cotisation pour la semaine ${w} de Main dans la main BF. Merci de prévoir votre contribution de 3 500 FCFA. Ensemble, avançons main dans la main !`;
+ document.getElementById("message").innerHTML=`<p>${esc(reminderText)}</p><button type="button" id="copyReminder">Copier le message</button>`;
 }
-
-function copyMsg(){
-
- if(navigator.clipboard && window.isSecureContext){
-
-  navigator.clipboard.writeText(window.msg)
-   .then(()=>alert("Message copié !"))
-   .catch(()=>alert(window.msg));
-
- }else{
-  alert(window.msg);
- }
+async function copyReminder(){
+ try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(reminderText);alert("Message copié !")}
+ else window.prompt("Copie ce message :",reminderText)}
+ catch(e){window.prompt("Copie ce message :",reminderText)}
 }
-
-function refresh(){
- renderMembers();
- render();
- payments();
-}
-
-for(let i=1;i<=20;i++){
-
- document.getElementById("week").innerHTML+=
-  `<option value="${i}">Semaine ${i}</option>`;
-
- document.getElementById("reminderWeek").innerHTML+=
-  `<option value="${i}">Semaine ${i}</option>`;
-}
-
+function refresh(){renderMembers();render();payments()}
+document.querySelectorAll("nav [data-page]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.page)));
+document.getElementById("saveMembersBtn").addEventListener("click",saveMembers);
+document.getElementById("saveDateBtn").addEventListener("click",saveDate);
+document.getElementById("drawBtn").addEventListener("click",draw);
+document.getElementById("week").addEventListener("change",payments);
+document.getElementById("prepareReminderBtn").addEventListener("click",prepareReminder);
+document.getElementById("message").addEventListener("click",e=>{if(e.target.id==="copyReminder")copyReminder()});
+document.getElementById("paymentList").addEventListener("change",e=>{if(e.target.dataset.pay!==undefined)setPayment(Number(document.getElementById("week").value),Number(e.target.dataset.pay),e.target.checked)});
+for(let i=1;i<=WEEKS;i++){document.getElementById("week").add(new Option("Semaine "+i,String(i)));document.getElementById("reminderWeek").add(new Option("Semaine "+i,String(i)))}
 refresh();
-
 </script>
-
 </body>
- </html>
- 
+                                            </html>
