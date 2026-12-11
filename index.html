@@ -1,67 +1,141 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Main dans la main BF</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      background: #f3f7f4;
-      color: #222;
-      text-align: center;
-    }
-    header {
-      background: #087a45;
-      color: white;
-      padding: 30px 15px;
-    }
-    section {
-      background: white;
-      margin: 20px;
-      padding: 25px;
-      border-radius: 12px;
-    }
-    button {
-      background: #087a45;
-      color: white;
-      border: none;
-      padding: 13px 22px;
-      border-radius: 8px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#075c45">
+<title>Main dans la main BF</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f7f5;color:#17352c;font-family:Arial,sans-serif}
+header{background:#075c45;color:white;text-align:center;padding:25px 12px}
+header h1{font-size:24px}
+main{max-width:700px;margin:auto;padding:14px}
+.card{background:white;padding:16px;margin:12px 0;border-radius:13px;box-shadow:0 2px 8px #0001}
+h2{color:#075c45;font-size:19px}
+button{background:#075c45;color:white;border:0;padding:12px;border-radius:8px;margin:4px;cursor:pointer}
+input{padding:10px;border:1px solid #ccc;border-radius:7px;max-width:100%}
+nav{display:flex;flex-wrap:wrap;gap:5px}
+nav button{flex:1}
+.item{padding:10px;border-bottom:1px solid #eee}
+.hidden{display:none}
+small{color:#71847c}
+</style>
 </head>
 <body>
-
 <header>
-  <h1>Main dans la main BF</h1>
-  <p>Ensemble pour la solidarité et l'entraide.</p>
+<div style="font-size:38px">🤝</div>
+<h1>MAIN DANS LA MAIN BF</h1>
+<p>La solidarité nous unit.</p>
 </header>
-
-<section>
-  <h2>Bienvenue chez nous !</h2>
-  <p>Une communauté unie pour s'entraider et avancer ensemble.</p>
+<main>
+<div class="card">
+<h2>Notre tontine solidaire</h2>
+<p>20 membres • 3 500 FCFA par semaine</p>
+<p><strong>70 000 FCFA</strong> de collecte hebdomadaire prévue.</p>
+<p>Durée du cycle : 20 semaines.</p>
+</div>
+<nav>
+<button onclick="show('accueil')">Accueil</button>
+<button onclick="show('membres')">Membres</button>
+<button onclick="show('tirage')">Tirage</button>
+<button onclick="show('calendrier')">Calendrier</button>
+<button onclick="show('paiements')">Cotisations</button>
+<button onclick="show('rappels')">Rappels</button>
+</nav>
+<section id="accueil" class="card">
+<h2>Bienvenue ❤️</h2>
+<p>Une plateforme pour organiser notre solidarité dans la transparence.</p>
+<label>Date de début du cycle :</label><br>
+<input type="date" id="date">
+<button onclick="saveDate()">Enregistrer</button>
+<p id="dateInfo"></p>
 </section>
-
-<section>
-  <h2>Notre tontine hebdomadaire</h2>
-  <p>20 membres</p>
-  <p>Contribution par membre : 3 500 FCFA</p>
-  <h3>Collecte totale : 70 000 FCFA</h3>
+<section id="membres" class="card hidden">
+<h2>Les 20 membres</h2>
+<p><small>Remplace les noms provisoires par les vrais noms.</small></p>
+<div id="members"></div>
+<button onclick="saveMembers()">Enregistrer les noms</button>
 </section>
-
-<section>
-  <h2>Rejoindre notre communauté</h2>
-  <p>Ensemble, construisons un avenir meilleur.</p>
-  <button>Nous rejoindre</button>
+<section id="tirage" class="card hidden">
+<h2>🎲 Tirage au sort</h2>
+<p>Les 20 membres seront mélangés aléatoirement une seule fois par cycle.</p>
+<button id="drawBtn" onclick="draw()">LANCER LE TIRAGE</button>
+<div id="results"></div>
 </section>
-
-<footer>
-  <p>© 2026 Main dans la main BF</p>
-</footer>
-
+<section id="calendrier" class="card hidden">
+<h2>📅 Calendrier des bénéficiaires</h2>
+<div id="calendar">Effectue le tirage pour créer le calendrier.</div>
+</section>
+<section id="paiements" class="card hidden">
+<h2>💰 Suivi des cotisations</h2>
+<label>Semaine :</label>
+<select id="week" onchange="payments()">
+</select>
+<div id="paymentList"></div>
+</section>
+<section id="rappels" class="card hidden">
+<h2>🔔 Rappel des paiements</h2>
+<label>Semaine :</label>
+<select id="reminderWeek"></select>
+<p>Contribution hebdomadaire : 3 500 FCFA.</p>
+<button onclick="reminder()">Préparer le rappel</button>
+<div id="message"></div>
+</section>
+<section class="card">
+<h2>🔐 Monniz Business</h2>
+<p>Emplacement réservé pour une future intégration.</p>
+<strong>PAIEMENTS NON ACTIVÉS</strong>
+</section>
+</main>
+<script>
+const KEY="mainbf_data";
+let d;
+try{d=JSON.parse(localStorage.getItem(KEY))||{members:Array.from({length:20},(_,i)=>"Membre "+(i+1)),order:[],date:"",paid:{}}}
+catch(e){d={members:Array.from({length:20},(_,i)=>"Membre "+(i+1)),order:[],date:"",paid:{}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(d))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function show(id){document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");refresh()}
+function renderMembers(){document.getElementById("members").innerHTML=d.members.map((n,i)=>`<div class="item">${i+1}. <input id="m${i}" value="${esc(n)}"></div>`).join("")+document.querySelector("#members button").outerHTML}
+function saveMembers(){
+let a=d.members.map((_,i)=>document.getElementById("m"+i).value.trim());
+if(a.some(x=>!x)||new Set(a.map(x=>x.toLowerCase())).size!==20){alert("Les 20 noms doivent être remplis et distincts.");return}
+if(d.order.length){alert("Le tirage existe déjà. Les rangs sont conservés.");return}
+d.members=a;save();refresh();alert("Membres enregistrés.")
+}
+function saveDate(){let x=document.getElementById("date").value;if(!x){alert("Choisis une date.");return}d.date=x;save();refresh()}
+function draw(){
+if(d.order.length){alert("Le tirage existe déjà.");return}
+if(!d.date){alert("Choisis d'abord la date de début.");return}
+if(!confirm("Confirmer le tirage devant les membres ?"))return;
+let a=d.members.map((_,i)=>i);
+for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+d.order=a;save();refresh()
+}
+function dateAt(i){let x=new Date(d.date+"T12:00:00");x.setDate(x.getDate()+7*i);return x.toLocaleDateString("fr-FR")}
+function render(){
+document.getElementById("date").value=d.date;
+document.getElementById("dateInfo").textContent=d.date?"Début : "+dateAt(0):"";
+document.getElementById("drawBtn").disabled=!!d.order.length;
+document.getElementById("results").innerHTML=d.order.map((n,i)=>`<div class="item">${i+1}. ${esc(d.members[n])}</div>`).join("");
+document.getElementById("calendar").innerHTML=d.order.length?d.order.map((n,i)=>`<div class="item">Semaine ${i+1} : <strong>${esc(d.members[n])}</strong><br>${dateAt(i)}<br>70 000 FCFA prévus si toutes les contributions sont reçues.</div>`).join(""):"Effectue le tirage pour créer le calendrier.";
+}
+function payments(){
+let w=Number(document.getElementById("week").value);
+document.getElementById("paymentList").innerHTML=d.members.map((n,i)=>`<div class="item"><label><input type="checkbox" ${d.paid[w+"_"+i]?"checked":""} onchange="mark(${w},${i},this.checked)"> ${esc(n)} — ${d.paid[w+"_"+i]?"Payé":"Non confirmé"}</label></div>`).join("")+"<p>Montant confirmé : "+d.members.filter((_,i)=>d.paid[w+"_"+i]).length*3500+" FCFA</p>"
+}
+function mark(w,i,v){d.paid[w+"_"+i]=v;save();payments()}
+function reminder(){
+let w=document.getElementById("reminderWeek").value;
+let msg="Bonjour à tous ! Rappel de cotisation pour la semaine "+w+" de Main dans la main BF. Merci de prévoir votre contribution de 3 500 FCFA. Ensemble, avançons main dans la main !";
+document.getElementById("message").innerHTML="<p>"+esc(msg)+"</p><button onclick='copyMsg()'>Copier le message</button>";
+window.msg=msg
+}
+function copyMsg(){navigator.clipboard.writeText(window.msg).then(()=>alert("Message copié !")).catch(()=>alert(window.msg))}
+function refresh(){renderMembers();render();payments()}
+for(let i=1;i<=20;i++){document.getElementById("week").innerHTML+=`<option value="${i}">Semaine ${i}</option>`;document.getElementById("reminderWeek").innerHTML+=`<option value="${i}">Semaine ${i}</option>`}
+refresh();
+</script>
 </body>
   </html>
   
