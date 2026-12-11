@@ -62,9 +62,14 @@ small{color:#71847c}
  border-radius:9px;
  margin:8px 0;
 }
-.success{color:#087443}
 .warning{color:#a45a00}
 .full{width:100%}
+.notice{
+ background:#fff5df;
+ padding:12px;
+ border-radius:8px;
+ margin:10px 0;
+}
 </style>
 </head>
 
@@ -81,8 +86,10 @@ small{color:#71847c}
 <div class="card">
 <h2>Notre tontine solidaire</h2>
 <p>20 membres maximum.</p>
-<p>Contribution hebdomadaire : <strong>3 500 FCFA</strong>.</p>
-<p>Collecte prévue : <strong>70 000 FCFA</strong>.</p>
+<p>Contribution hebdomadaire :
+<strong>3 500 FCFA</strong>.</p>
+<p>Collecte prévue :
+<strong>70 000 FCFA</strong>.</p>
 <p>Durée du cycle : 20 semaines.</p>
 </div>
 
@@ -97,6 +104,7 @@ small{color:#71847c}
 
 <section id="accueil" class="card">
 <h2>Bienvenue ❤️</h2>
+
 <p>Une plateforme pour organiser notre solidarité dans la transparence.</p>
 
 <label>Date de début du cycle :</label><br><br>
@@ -106,7 +114,7 @@ small{color:#71847c}
 <p id="dateInfo"></p>
 
 <div class="stat">
-<strong id="memberCount">0 membre enregistré</strong>
+<strong id="memberCount">0 membre enregistré sur 20</strong>
 </div>
 
 <div class="stat">
@@ -117,49 +125,69 @@ small{color:#71847c}
 
 <section id="membres" class="card hidden">
 <h2>👥 Gestion des membres</h2>
+
 <p>Tu peux enregistrer les noms progressivement. Les cases vides sont autorisées.</p>
 
 <div id="members"></div>
 
 <button onclick="saveMembers()">Enregistrer les noms</button>
+
 <p id="memberMessage"></p>
 </section>
 
 <section id="tirage" class="card hidden">
 <h2>🎲 Tirage au sort</h2>
+
 <p>Le tirage est effectué une seule fois par cycle.</p>
+
+<div class="notice">
+Le tirage reste bloqué tant que les 20 membres ne sont pas enregistrés.
+</div>
+
 <button id="drawBtn" onclick="draw()">LANCER LE TIRAGE</button>
+
 <div id="results"></div>
 </section>
 
 <section id="calendrier" class="card hidden">
 <h2>📅 Calendrier des bénéficiaires</h2>
-<div id="calendar">Effectue le tirage pour créer le calendrier.</div>
+
+<div id="calendar">
+Effectue le tirage pour créer le calendrier.
+</div>
 </section>
 
 <section id="paiements" class="card hidden">
 <h2>💰 Suivi des cotisations</h2>
 
 <label>Semaine :</label>
+
 <select id="week" onchange="payments()"></select>
 
 <div id="paymentList"></div>
+
+<p><small>Les confirmations sont des déclarations manuelles et ne vérifient pas les transferts bancaires.</small></p>
 </section>
 
 <section id="rappels" class="card hidden">
 <h2>🔔 Rappels des cotisations</h2>
 
 <label>Semaine :</label>
+
 <select id="reminderWeek"></select>
 
 <p>Contribution hebdomadaire : 3 500 FCFA.</p>
+
 <button onclick="reminder()">Préparer le rappel</button>
+
 <div id="message"></div>
 </section>
 
 <section class="card">
 <h2>🔐 Monniz Business</h2>
+
 <p>Emplacement réservé pour une future intégration.</p>
+
 <strong class="warning">PAIEMENTS NON ACTIVÉS</strong>
 </section>
 
@@ -184,27 +212,53 @@ function defaultData(){
  };
 }
 
+function validOrder(order){
+ return Array.isArray(order) &&
+  order.length===20 &&
+  order.every(n=>Number.isInteger(n) && n>=0 && n<20) &&
+  new Set(order).size===20;
+}
+
 let d;
 
 try{
  const stored=JSON.parse(localStorage.getItem(KEY));
- d=stored && Array.isArray(stored.members)
-  ? stored
-  : defaultData();
 
- if(d.members.length!==20){
-  d.members=Array.from({length:20},(_,i)=>d.members[i]||"");
+ if(stored && Array.isArray(stored.members)){
+  d=stored;
+
+  d.members=Array.from({length:20},(_,i)=>{
+   return String(d.members[i]??"");
+  });
+
+  if(!validOrder(d.order)){
+   d.order=[];
+  }
+
+  if(!d.paid || typeof d.paid!=="object" || Array.isArray(d.paid)){
+   d.paid={};
+  }
+
+  if(typeof d.date!=="string"){
+   d.date="";
+  }
+
+ }else{
+  d=defaultData();
  }
 
- if(!Array.isArray(d.order))d.order=[];
- if(!d.paid || typeof d.paid!=="object")d.paid={};
- if(typeof d.date!=="string")d.date="";
 }catch(e){
  d=defaultData();
 }
 
 function save(){
- localStorage.setItem(KEY,JSON.stringify(d));
+ try{
+  localStorage.setItem(KEY,JSON.stringify(d));
+  return true;
+ }catch(e){
+  alert("Impossible de sauvegarder. Vérifie l'espace disponible sur ton appareil.");
+  return false;
+ }
 }
 
 function esc(s){
@@ -221,8 +275,24 @@ function show(id){
  document.querySelectorAll("main section").forEach(s=>{
   s.classList.add("hidden");
  });
+
  document.getElementById(id).classList.remove("hidden");
  refresh();
+}
+
+function updateMemberCount(){
+ const count=d.members.filter(n=>n.trim()!=="").length;
+
+ document.getElementById("memberCount").textContent=
+  count+" membre(s) enregistré(s) sur 20";
+}
+
+function updateMember(i,value){
+ if(d.order.length)return;
+
+ d.members[i]=value;
+ save();
+ updateMemberCount();
 }
 
 function renderMembers(){
@@ -236,14 +306,13 @@ function renderMembers(){
     id="m${i}"
     value="${esc(n)}"
     placeholder="Nom du membre ${i+1}"
+    onchange="updateMember(${i},this.value)"
     ${d.order.length?"disabled":""}
    >
   </div>
  `).join("");
 
- document.getElementById("memberCount").textContent=
-  d.members.filter(n=>n.trim()!=="").length+
-  " membre(s) enregistré(s) sur 20";
+ updateMemberCount();
 
  document.querySelector("#membres button").disabled=
   d.order.length>0;
@@ -256,9 +325,9 @@ function saveMembers(){
   return;
  }
 
- let a=d.members.map((_,i)=>
-  document.getElementById("m"+i).value.trim()
- );
+ let a=d.members.map((_,i)=>{
+  return document.getElementById("m"+i).value.trim();
+ });
 
  let filled=a.filter(x=>x!=="");
 
@@ -268,7 +337,9 @@ function saveMembers(){
  }
 
  d.members=a;
- save();
+
+ if(!save())return;
+
  refresh();
 
  document.getElementById("memberMessage").textContent=
@@ -278,7 +349,7 @@ function saveMembers(){
 }
 
 function saveDate(){
- let x=document.getElementById("date").value;
+ const x=document.getElementById("date").value;
 
  if(d.order.length){
   alert("La date ne peut plus être modifiée après le tirage.");
@@ -291,7 +362,9 @@ function saveDate(){
  }
 
  d.date=x;
- save();
+
+ if(!save())return;
+
  refresh();
  alert("Date enregistrée !");
 }
@@ -308,36 +381,43 @@ function draw(){
   return;
  }
 
- let filled=d.members.filter(n=>n.trim()!=="");
+ const filled=d.members.filter(n=>n.trim()!=="");
 
  if(filled.length!==20){
   alert("Il faut enregistrer les 20 noms avant le tirage.");
   return;
  }
 
- if(new Set(filled.map(n=>n.toLowerCase())).size!==20){
+ if(new Set(filled.map(n=>n.trim().toLowerCase())).size!==20){
   alert("Les 20 noms doivent être distincts.");
   return;
  }
 
- if(!confirm("Confirmer le tirage devant les membres ?"))return;
+ if(!confirm("Confirmer le tirage devant les membres ?")){
+  return;
+ }
 
- let a=d.members.map((_,i)=>i);
+ const a=d.members.map((_,i)=>i);
 
  for(let i=a.length-1;i>0;i--){
-  let j=Math.floor(Math.random()*(i+1));
+  const j=Math.floor(Math.random()*(i+1));
   [a[i],a[j]]=[a[j],a[i]];
  }
 
  d.order=a;
- save();
+
+ if(!save()){
+  d.order=[];
+  return;
+ }
+
  refresh();
 
  alert("Tirage effectué avec succès !");
 }
 
 function dateAt(i){
- let x=new Date(d.date+"T12:00:00");
+ const x=new Date(d.date+"T12:00:00");
  x.setDate(x.getDate()+7*i);
  return x.toLocaleDateString("fr-FR");
 }
@@ -345,6 +425,7 @@ function dateAt(i){
 function render(){
 
  document.getElementById("date").value=d.date;
+ document.getElementById("date").disabled=d.order.length>0;
 
  document.getElementById("dateInfo").textContent=
   d.date?"Début du cycle : "+dateAt(0):"Aucune date enregistrée.";
@@ -374,15 +455,15 @@ function render(){
 
 function payments(){
 
- let w=Number(document.getElementById("week").value);
+ const w=Number(document.getElementById("week").value);
 
  let paidCount=0;
 
  document.getElementById("paymentList").innerHTML=
   d.members.map((n,i)=>{
 
-   let active=n.trim()!=="";
-   let paid=!!d.paid[w+"_"+i];
+   const active=n.trim()!=="";
+   const paid=!!d.paid[w+"_"+i];
 
    if(paid && active)paidCount++;
 
@@ -396,30 +477,40 @@ function payments(){
        onchange="mark(${w},${i},this.checked)"
       >
       ${i+1}. ${esc(n||"Place libre")}
-      — ${paid?"Payé":"Non confirmé"}
+      — ${paid?"Déclaré payé":"Non confirmé"}
      </label>
     </div>
    `;
   }).join("")+
   `<div class="stat">
-   <strong>Montant confirmé : ${paidCount*3500} FCFA</strong><br>
-   <small>${paidCount} contribution(s) confirmée(s).</small>
+   <strong>Montant déclaré : ${paidCount*3500} FCFA</strong><br>
+   <small>${paidCount} contribution(s) déclarée(s).</small>
   </div>`;
 }
 
 function mark(w,i,v){
+
  if(!d.members[i] || !d.members[i].trim())return;
 
- d.paid[w+"_"+i]=v;
- save();
+ const key=w+"_"+i;
+ const oldValue=d.paid[key];
+
+ d.paid[key]=v;
+
+ if(!save()){
+  d.paid[key]=oldValue;
+  payments();
+  return;
+ }
+
  payments();
 }
 
 function reminder(){
 
- let w=document.getElementById("reminderWeek").value;
+ const w=document.getElementById("reminderWeek").value;
 
- let msg=
+ const msg=
  "Bonjour à tous ! Rappel de cotisation pour la semaine "+
  w+
  " de Main dans la main BF. Merci de prévoir votre contribution de 3 500 FCFA. Ensemble, avançons main dans la main !";
@@ -433,10 +524,13 @@ function reminder(){
 }
 
 function copyMsg(){
+
  if(navigator.clipboard && window.isSecureContext){
+
   navigator.clipboard.writeText(window.msg)
    .then(()=>alert("Message copié !"))
    .catch(()=>alert(window.msg));
+
  }else{
   alert(window.msg);
  }
@@ -449,6 +543,7 @@ function refresh(){
 }
 
 for(let i=1;i<=20;i++){
+
  document.getElementById("week").innerHTML+=
   `<option value="${i}">Semaine ${i}</option>`;
 
@@ -457,8 +552,9 @@ for(let i=1;i<=20;i++){
 }
 
 refresh();
+
 </script>
 
 </body>
-  </html>
-                          
+ </html>
+ 
