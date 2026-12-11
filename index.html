@@ -96,8 +96,12 @@ catch(e){d={members:Array.from({length:20},(_,i)=>"Membre "+(i+1)),order:[],date
 function save(){localStorage.setItem(KEY,JSON.stringify(d))}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function show(id){document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");refresh()}
-function renderMembers(){document.getElementById("members").innerHTML=d.members.map((n,i)=>`<div class="item">${i+1}. <input id="m${i}" value="${esc(n)}"></div>`).join("")+document.querySelector("#members button").outerHTML}
-function saveMembers(){
+function renderMembers(){
+document.getElementById("members").innerHTML=
+d.members.map((n,i)=>
+`<div class="item">${i+1}. <input id="m${i}" value="${esc(n)}"></div>`
+).join("");
+  }function saveMembers(){
 let a=d.members.map((_,i)=>document.getElementById("m"+i).value.trim());
 if(a.some(x=>!x)||new Set(a.map(x=>x.toLowerCase())).size!==20){alert("Les 20 noms doivent être remplis et distincts.");return}
 if(d.order.length){alert("Le tirage existe déjà. Les rangs sont conservés.");return}
